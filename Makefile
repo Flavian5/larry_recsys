@@ -123,7 +123,7 @@ benchmark-conflation:
 # Runs: sample gold -> embeddings -> OPQ train -> tokens -> graph -> queries
 # ------------------------------------------------------------------------------
 
-.PHONY: run-optiona-local airflow-trigger-optiona
+.PHONY: run-optiona-local airflow-trigger-optiona run-optiona-no-cache run-optiona-force-regen
 
 # Run OptionA retrieval locally (no Airflow required)
 # Options: SAMPLE_SIZE=0 (all gold), QUERY_COUNT=10, TOP_K=10
@@ -132,11 +132,37 @@ benchmark-conflation:
 run-optiona-local:
 	@echo "Running OptionA retrieval pipeline locally..."
 	RPG_OPTIONA_SAMPLE_SIZE=$(SAMPLE_SIZE) RPG_OPTIONA_QUERY_COUNT=$(QUERY_COUNT) \
+	$(if $(USE_EMBEDDING_CACHE),RPG_USE_EMBEDDING_CACHE=$(USE_EMBEDDING_CACHE),) \
+	$(if $(USE_OPQ_CACHE),RPG_USE_OPQ_CACHE=$(USE_OPQ_CACHE),) \
+	$(if $(USE_TOKEN_CACHE),RPG_USE_TOKEN_CACHE=$(USE_TOKEN_CACHE),) \
+	$(if $(USE_GRAPH_CACHE),RPG_USE_GRAPH_CACHE=$(USE_GRAPH_CACHE),) \
+	PYTHONPATH=src $(PYTHON) -m pipelines.run_optiona_local --sample-size $(SAMPLE_SIZE) --query-count $(QUERY_COUNT) --top-k $(TOP_K)
+
+# Run OptionA without any caching (regenerate everything)
+run-optiona-no-cache:
+	@echo "Running OptionA without caching (regenerate all artifacts)..."
+	RPG_OPTIONA_SAMPLE_SIZE=$(SAMPLE_SIZE) RPG_OPTIONA_QUERY_COUNT=$(QUERY_COUNT) \
+	RPG_USE_EMBEDDING_CACHE=false RPG_USE_OPQ_CACHE=false RPG_USE_TOKEN_CACHE=false RPG_USE_GRAPH_CACHE=false \
+	PYTHONPATH=src $(PYTHON) -m pipelines.run_optiona_local --sample-size $(SAMPLE_SIZE) --query-count $(QUERY_COUNT) --top-k $(TOP_K)
+
+# Run OptionA forcing regeneration of specific artifact types
+# USE_EMBEDDING_CACHE=false forces regenerating embeddings, etc.
+run-optiona-force-regen:
+	@echo "Running OptionA with custom cache settings..."
+	RPG_OPTIONA_SAMPLE_SIZE=$(SAMPLE_SIZE) RPG_OPTIONA_QUERY_COUNT=$(QUERY_COUNT) \
+	$(if $(EMBEDDING_CACHE),RPG_USE_EMBEDDING_CACHE=$(EMBEDDING_CACHE),) \
+	$(if $(OPQ_CACHE),RPG_USE_OPQ_CACHE=$(OPQ_CACHE),) \
+	$(if $(TOKEN_CACHE),RPG_USE_TOKEN_CACHE=$(TOKEN_CACHE),) \
+	$(if $(GRAPH_CACHE),RPG_USE_GRAPH_CACHE=$(GRAPH_CACHE),) \
 	PYTHONPATH=src $(PYTHON) -m pipelines.run_optiona_local --sample-size $(SAMPLE_SIZE) --query-count $(QUERY_COUNT) --top-k $(TOP_K)
 
 # Trigger OptionA DAG in Airflow
 airflow-trigger-optiona:
 	RPG_OPTIONA_SAMPLE_SIZE=$(SAMPLE_SIZE) RPG_OPTIONA_QUERY_COUNT=$(QUERY_COUNT) \
+	$(if $(USE_EMBEDDING_CACHE),RPG_USE_EMBEDDING_CACHE=$(USE_EMBEDDING_CACHE),) \
+	$(if $(USE_OPQ_CACHE),RPG_USE_OPQ_CACHE=$(USE_OPQ_CACHE),) \
+	$(if $(USE_TOKEN_CACHE),RPG_USE_TOKEN_CACHE=$(USE_TOKEN_CACHE),) \
+	$(if $(USE_GRAPH_CACHE),RPG_USE_GRAPH_CACHE=$(USE_GRAPH_CACHE),) \
 	airflow dags trigger rpg_optiona_retrieval
 
 # ------------------------------------------------------------------------------

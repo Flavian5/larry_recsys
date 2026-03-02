@@ -24,29 +24,31 @@ rpg-run-local = "pipelines.run_local:main"
 [project.optional-dependencies]
 dev = [
   "black==26.1.0",
-  "ruff==0.15.4",
+  "flake8==7.1.1",
+  "pyflakes==3.2.0",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
 
-[tool.ruff]
-target-version = "py311"
-line-length = 88
-src = ["src", "tests", "scripts"]
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
-ignore = ["E501"]  # line length handled by black
-
-[tool.ruff.lint.isort]
-# Make import sorting stable across environments (local vs CI).
-known-first-party = ["config", "data", "pipelines", "rpg_io"]
-
 [tool.black]
 target-version = ["py311"]
 line-length = 88
 include = "\\.pyi?$"
 src = ["src", "tests", "scripts"]
+
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E501", "W503"]
+exclude = [
+    ".git",
+    "__pycache__",
+    "build",
+    "dist",
+    ".venv",
+    "venv",
+    "data",
+    "models",
+]
 

@@ -59,7 +59,7 @@ class GraphConfig(BaseModel, frozen=True):
 
 
 class RetrievalConfig(BaseModel, frozen=True):
-    """Retrieval and reranking configuration."""
+    """Retrieval and re-ranking configuration."""
 
     num_query_variations: int = 3
     top_k_per_query: int = 10
@@ -73,6 +73,15 @@ class RetrievalConfig(BaseModel, frozen=True):
             "confidence": 0.15,
         }
     )
+
+
+class CacheConfig(BaseModel, frozen=True):
+    """Cache configuration for OptionA pipeline artifacts."""
+
+    use_embedding_cache: bool = True  # Default: use embeddings cache
+    use_opq_cache: bool = False  # Default: regenerate OPQ
+    use_token_cache: bool = False  # Default: regenerate tokens
+    use_graph_cache: bool = False  # Default: regenerate graph
 
 
 class LocalPaths(BaseModel, frozen=True):
@@ -114,6 +123,7 @@ class RPGConfig(BaseModel, frozen=True):
     graph: GraphConfig
     retrieval: RetrievalConfig
     teacher: TeacherConfig
+    cache: CacheConfig = CacheConfig()
 
     # --- Factory: from environment (production) ---
 
@@ -178,6 +188,18 @@ class RPGConfig(BaseModel, frozen=True):
                 model=_get_env_var("RPG_TEACHER_MODEL", "openai/gpt-4o-mini"),
                 temperature=float(_get_env_var("RPG_TEACHER_TEMPERATURE", "0.8")),
                 max_tokens=int(_get_env_var("RPG_TEACHER_MAX_TOKENS", "512")),
+            ),
+            cache=CacheConfig(
+                use_embedding_cache=_get_env_var(
+                    "RPG_USE_EMBEDDING_CACHE", "true"
+                ).lower()
+                not in ("0", "false", "no", "n"),
+                use_opq_cache=_get_env_var("RPG_USE_OPQ_CACHE", "false").lower()
+                not in ("0", "false", "no", "n"),
+                use_token_cache=_get_env_var("RPG_USE_TOKEN_CACHE", "false").lower()
+                not in ("0", "false", "no", "n"),
+                use_graph_cache=_get_env_var("RPG_USE_GRAPH_CACHE", "false").lower()
+                not in ("0", "false", "no", "n"),
             ),
         )
 

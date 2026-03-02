@@ -3,15 +3,22 @@ RPG OptionA Retrieval DAG - Proof of Concept
 
 This DAG implements the full OptionA retrieval pipeline:
 1. Sample gold data (configurable size, default 1000)
-2. Generate embeddings via OpenRouter
+2. Generate embeddings via OpenRouter (cache by default)
 3. Train OPQ rotation matrix
 4. Generate semantic IDs (tokens)
 5. Build Jaccard similarity graph
 6. Run sample queries and save results for review
 
+Cache behavior:
+- Embeddings: cached by default (use_cache=true)
+- OPQ/tokens/graph: not cached by default
+
 Usage:
-    # Trigger via Airflow
+    # Trigger via Airflow (with caching)
     airflow dags trigger rpg_optiona_retrieval
+
+    # With custom cache settings:
+    RPG_USE_EMBEDDING_CACHE=false RPG_USE_OPQ_CACHE=true airflow dags trigger rpg_optiona_retrieval
 
     # Or run locally
     PYTHONPATH=src python -m pipelines.run_optiona_local
@@ -20,7 +27,7 @@ Usage:
 from datetime import datetime
 from os import getenv
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
@@ -29,6 +36,7 @@ from airflow import DAG
 from airflow.providers.standard.operators.python import PythonOperator
 
 from config.rpg_config import RPGConfig
+from src.rpg.cache import get_optiona_cache
 from src.rpg.embeddings.client import OpenRouterEmbeddingClient
 from src.rpg.graph.builder import build_jaccard_graph, save_graph
 from src.rpg.opq.trainer import opq_train, quantize_to_tokens, save_opq_model
@@ -119,12 +127,19 @@ def task_generate_embeddings(
     *,
     config: RPGConfig | None = None,
     gold_path: str | None = None,
+    use_cache: bool = True,
     **_context: object,
-) -> str:
+) -> dict[str, Any]:
     """
     Generate embeddings for sampled gold data via OpenRouter.
 
-    Returns path to embeddings parquet file.
+    Args:
+        config: RPG configuration
+        gold_path: Path to gold parquet file
+        use_cache: Whether to use cached embeddings if available (default: True)
+
+    Returns:
+        Dict with 'path' and 'regenerated' keys.
     """
     cfg = config or get_rpg_config()
 
@@ -132,6 +147,23 @@ def task_generate_embeddings(
         output_dir = _optiona_output_dir(cfg)
         gold_path = str(output_dir / "sampled_gold.parquet")
 
+    output_dir = _optiona_output_dir(cfg)
+    output_path = output_dir / "embeddings.parquet"
+
+    # Check cache
+    cache = get_optiona_cache()
+    source_path = Path(gold_path)
+
+    if use_cache and cache.is_valid(
+        artifact_name="embeddings.parquet",
+        source_paths=[source_path],
+        config=cfg,
+        artifact_type="embeddings",
+    ):
+        print(f"[optiona] Using cached embeddings from {output_path}", flush=True)
+        return {"path": str(output_path), "regenerated": False}
+
+    # Need to regenerate
     df = pd.read_parquet(gold_path)
 
     api_key = getenv("OPENROUTER_API_KEY")
@@ -150,31 +182,75 @@ def task_generate_embeddings(
     result = client.embed_dataframe(df, text_column="gold_text")
 
     # Save
-    output_dir = _optiona_output_dir(cfg)
-    output_path = output_dir / "embeddings.parquet"
+    output_dir.mkdir(parents=True, exist_ok=True)
     result.to_parquet(output_path, index=False)
 
+    # Save metadata
+    cache.save_metadata(
+        artifact_name="embeddings.parquet",
+        artifact_type="embeddings",
+        source_paths=[source_path],
+        config=cfg,
+        extra={
+            "row_count": len(df),
+            "model": cfg.embedding.model,
+            "dimension": cfg.embedding.dimension,
+        },
+    )
+
     print(f"[optiona] Saved embeddings to {output_path}", flush=True)
-    return str(output_path)
+    return {"path": str(output_path), "regenerated": True}
 
 
 def task_train_opq(
     *,
     config: RPGConfig | None = None,
     embeddings_path: str | None = None,
+    use_cache: bool | None = None,
     **_context: object,
-) -> str:
+) -> dict[str, Any]:
     """
     Train OPQ rotation matrix and codebooks.
 
-    Returns path to saved model directory.
+    Args:
+        config: RPG configuration
+        embeddings_path: Path to embeddings parquet file
+        use_cache: Whether to use cached OPQ model if available (default: from config)
+
+    Returns:
+        Dict with 'path', 'regenerated', and 'model_dir' keys.
     """
     cfg = config or get_rpg_config()
+
+    # Default use_cache from config
+    if use_cache is None:
+        use_cache = cfg.cache.use_opq_cache
 
     if not embeddings_path:
         output_dir = _optiona_output_dir(cfg)
         embeddings_path = str(output_dir / "embeddings.parquet")
 
+    output_dir = _optiona_output_dir(cfg)
+    model_dir = cfg.opq_model_path("optiona_default")
+
+    # Check cache
+    cache = get_optiona_cache()
+    source_path = Path(embeddings_path)
+
+    if use_cache and cache.is_valid(
+        artifact_name="opq_model",
+        source_paths=[source_path],
+        config=cfg,
+        artifact_type="opq",
+    ):
+        print(f"[optiona] Using cached OPQ model from {model_dir}", flush=True)
+        return {
+            "path": str(model_dir),
+            "regenerated": False,
+            "model_dir": str(model_dir),
+        }
+
+    # Need to regenerate
     df = pd.read_parquet(embeddings_path)
 
     # Convert embeddings to tensor
@@ -196,11 +272,23 @@ def task_train_opq(
     )
 
     # Save model
-    model_dir = cfg.opq_model_path("optiona_default")
     save_opq_model(R, codebooks, model_dir)
 
+    # Save metadata
+    cache.save_metadata(
+        artifact_name="opq_model",
+        artifact_type="opq",
+        source_paths=[source_path],
+        config=cfg,
+        extra={
+            "subspaces": cfg.opq.subspaces,
+            "centroids": cfg.opq.centroids,
+            "max_iterations": cfg.opq.max_iterations,
+        },
+    )
+
     print(f"[optiona] Saved OPQ model to {model_dir}", flush=True)
-    return str(model_dir)
+    return {"path": str(model_dir), "regenerated": True, "model_dir": str(model_dir)}
 
 
 def task_generate_tokens(
@@ -208,14 +296,26 @@ def task_generate_tokens(
     config: RPGConfig | None = None,
     embeddings_path: str | None = None,
     opq_model_path: str | None = None,
+    use_cache: bool | None = None,
     **_context: object,
-) -> str:
+) -> dict[str, Any]:
     """
     Generate semantic ID tokens for all embeddings.
 
-    Returns path to tokens parquet file.
+    Args:
+        config: RPG configuration
+        embeddings_path: Path to embeddings parquet file
+        opq_model_path: Path to OPQ model directory
+        use_cache: Whether to use cached tokens if available (default: from config)
+
+    Returns:
+        Dict with 'path' and 'regenerated' keys.
     """
     cfg = config or get_rpg_config()
+
+    # Default use_cache from config
+    if use_cache is None:
+        use_cache = cfg.cache.use_token_cache
 
     if not embeddings_path:
         output_dir = _optiona_output_dir(cfg)
@@ -224,6 +324,23 @@ def task_generate_tokens(
     if not opq_model_path:
         opq_model_path = str(cfg.opq_model_path("optiona_default"))
 
+    output_dir = _optiona_output_dir(cfg)
+    output_path = output_dir / "tokens.parquet"
+
+    # Check cache
+    cache = get_optiona_cache()
+    source_paths = [Path(embeddings_path), Path(opq_model_path)]
+
+    if use_cache and cache.is_valid(
+        artifact_name="tokens.parquet",
+        source_paths=source_paths,
+        config=cfg,
+        artifact_type="tokens",
+    ):
+        print(f"[optiona] Using cached tokens from {output_path}", flush=True)
+        return {"path": str(output_path), "regenerated": False}
+
+    # Need to regenerate
     df = pd.read_parquet(embeddings_path)
 
     # Load OPQ model
@@ -244,31 +361,70 @@ def task_generate_tokens(
     df["tokens"] = [tokens[i].numpy() for i in range(len(tokens))]
 
     # Save
-    output_dir = _optiona_output_dir(cfg)
-    output_path = output_dir / "tokens.parquet"
     df.to_parquet(output_path, index=False)
 
+    # Save metadata
+    cache.save_metadata(
+        artifact_name="tokens.parquet",
+        artifact_type="tokens",
+        source_paths=source_paths,
+        config=cfg,
+        extra={
+            "row_count": len(df),
+            "subspaces": cfg.opq.subspaces,
+            "centroids": cfg.opq.centroids,
+        },
+    )
+
     print(f"[optiona] Saved tokens to {output_path}", flush=True)
-    return str(output_path)
+    return {"path": str(output_path), "regenerated": True}
 
 
 def task_build_graph(
     *,
     config: RPGConfig | None = None,
     tokens_path: str | None = None,
+    use_cache: bool | None = None,
     **_context: object,
-) -> str:
+) -> dict[str, Any]:
     """
     Build Jaccard similarity graph from semantic IDs.
 
-    Returns path to saved graph file.
+    Args:
+        config: RPG configuration
+        tokens_path: Path to tokens parquet file
+        use_cache: Whether to use cached graph if available (default: from config)
+
+    Returns:
+        Dict with 'path' and 'regenerated' keys.
     """
     cfg = config or get_rpg_config()
+
+    # Default use_cache from config
+    if use_cache is None:
+        use_cache = cfg.cache.use_graph_cache
 
     if not tokens_path:
         output_dir = _optiona_output_dir(cfg)
         tokens_path = str(output_dir / "tokens.parquet")
 
+    output_dir = _optiona_output_dir(cfg)
+    output_path = output_dir / "graph.graphml"
+
+    # Check cache
+    cache = get_optiona_cache()
+    source_path = Path(tokens_path)
+
+    if use_cache and cache.is_valid(
+        artifact_name="graph.graphml",
+        source_paths=[source_path],
+        config=cfg,
+        artifact_type="graph",
+    ):
+        print(f"[optiona] Using cached graph from {output_path}", flush=True)
+        return {"path": str(output_path), "regenerated": False}
+
+    # Need to regenerate
     df = pd.read_parquet(tokens_path)
 
     # Convert tokens to tensor
@@ -288,16 +444,27 @@ def task_build_graph(
     )
 
     # Save
-    output_dir = _optiona_output_dir(cfg)
-    output_path = output_dir / "graph.graphml"
     save_graph(G, output_path)
+
+    # Save metadata
+    cache.save_metadata(
+        artifact_name="graph.graphml",
+        artifact_type="graph",
+        source_paths=[source_path],
+        config=cfg,
+        extra={
+            "node_count": len(gers_ids),
+            "jaccard_threshold": cfg.graph.jaccard_threshold,
+            "max_neighbors": cfg.graph.max_neighbors,
+        },
+    )
 
     print(f"[optiona] Saved graph to {output_path}", flush=True)
     print(
         f"[optiona] Graph stats: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges",
         flush=True,
     )
-    return str(output_path)
+    return {"path": str(output_path), "regenerated": True}
 
 
 def task_run_sample_queries(
