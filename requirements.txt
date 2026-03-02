@@ -17,6 +17,7 @@ argcomplete==3.6.3
 asgiref==3.11.1
 attrs==25.4.0
 babel==2.18.0
+black==25.1.0
 cadwyn==5.4.6
 certifi==2026.2.25
 cffi==2.0.0
@@ -142,3 +143,4 @@ websockets==16.0
 wirerope==1.0.0
 wrapt==2.1.1
 zipp==3.23.0
+networkx==3.6.1
