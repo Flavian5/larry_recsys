@@ -147,7 +147,8 @@ def sample_overture_places_by_bbox(
             [source],
         )
         load_sec = time.perf_counter() - t0
-        n_total = con.execute("SELECT COUNT(*) FROM overture_src").fetchone()[0]
+        result = con.execute("SELECT COUNT(*) FROM overture_src").fetchone()
+        n_total = result[0] if result is not None else 0
         print(f"[overture] Loaded {n_total} rows in {load_sec:.1f}s", flush=True)
 
         # Overture Places schema: bbox (xmin,xmax=lon; ymin,ymax=lat), id. No lon/lat columns.
@@ -234,7 +235,8 @@ def sample_overture_by_bbox(
             [source],
         )
         load_sec = time.perf_counter() - t0
-        n_total = con.execute("SELECT COUNT(*) FROM overture_src").fetchone()[0]
+        result = con.execute("SELECT COUNT(*) FROM overture_src").fetchone()
+        n_total = result[0] if result is not None else 0
         print(f"[overture:{theme.value}] Loaded {n_total} rows in {load_sec:.1f}s", flush=True)
 
         # Get column schema

@@ -24,8 +24,34 @@ class QueryGenerator(Protocol):
     def generate_variations(self, query: str, num_variations: int) -> list[str]: ...
 
 
+class VertexQueryGenerator:
+    """Generate query variations using GCP Vertex AI."""
+
+    def __init__(
+        self,
+        project: str,
+        location: str = "us-central1",
+        model: str = "3-flash",
+        temperature: float = 0.8,
+        max_tokens: int = 512,
+    ):
+        from ..teachers.vertex_client import VertexTeacherClient
+
+        self.client = VertexTeacherClient(
+            project=project,
+            location=location,
+            model=model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+
+    def generate_variations(self, query: str, num_variations: int = 3) -> list[str]:
+        """Generate query variations via Vertex AI."""
+        return self.client.generate_variations(query, num_variations)
+
+
 class TeacherQueryGenerator:
-    """Generate query variations using teacher LLM."""
+    """Generate query variations using teacher LLM (OpenRouter)."""
 
     def __init__(
         self,
@@ -40,7 +66,7 @@ class TeacherQueryGenerator:
         self.max_tokens = max_tokens
 
     def generate_variations(self, query: str, num_variations: int = 3) -> list[str]:
-        """Generate query variations via LLM."""
+        """Generate query variations via OpenRouter."""
         import requests
 
         prompt = f"""Generate {num_variations} different phrasings of this search query.

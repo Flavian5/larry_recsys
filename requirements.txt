@@ -37,6 +37,7 @@ fsspec==2026.2.0
 google-api-core==2.30.0
 google-auth==2.48.0
 google-cloud-core==2.5.0
+google-cloud-aiplatform==1.80.0
 google-cloud-storage==3.9.0
 google-crc32c==1.8.0
 google-resumable-media==2.8.0

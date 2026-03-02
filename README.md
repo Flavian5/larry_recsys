@@ -134,3 +134,54 @@ pip install -e .
 ```
 
 Prefer **Makefile targets** for day-to-day use. For runs without Make (e.g. custom `run_local` options), use `PYTHONPATH=src` and the same env vars; you can pass `--only overture_sample` or `--only osm_extract` to run a single pipeline task.
+
+---
+
+## GCP Training Pipeline (OPQ + Student Model)
+
+For GPU-accelerated training on GCP, see [docs/Student_Model_Training_Guide.md](docs/Student_Model_Training_Guide.md).
+
+### Quick Start
+
+```bash
+# 1. Generate training data (auto-generates embeddings via OpenRouter)
+PYTHONPATH=src python scripts/prepare_student_training_data.py \
+  --gold-path gs://your-bucket/gold/venues.parquet \
+  --output-path gs://your-bucket/training/student/ \
+  --embedding-model openai/text-embedding-3-small \
+  --num-samples 10000
+
+# Or with existing embeddings
+PYTHONPATH=src python scripts/prepare_student_training_data.py \
+  --gold-path gs://your-bucket/gold/venues.parquet \
+  --embeddings-path gs://your-bucket/embeddings/venues.parquet \
+  --opq-model-path gs://your-bucket/models/optiona_default \
+  --output-path gs://your-bucket/training/student/ \
+  --num-samples 5000
+
+# 2. Validate training data
+python scripts/validate_training_data.py gs://your-bucket/training/student/train.jsonl -v
+
+# 3. Fine-tune with Unsloth (4-bit, T4-compatible)
+pip install unsloth "trl<0.9.0" datasets
+PYTHONPATH=src python scripts/train_student_unsloth.py \
+  --training-data /tmp/train.jsonl \
+  --validation-data /tmp/validation.jsonl \
+  --output-dir /tmp/rpg_student
+```
+
+### Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/train_opq_gcp.py` | Train OPQ rotation matrix + codebooks on GPU |
+| `scripts/prepare_student_training_data.py` | Generate (embedding → tokens) training pairs |
+| `scripts/validate_training_data.py` | Validate data quality before training |
+| `scripts/train_student_unsloth.py` | Fine-tune student model with Unsloth (LoRA + GGUF export) |
+| `docs/Student_Model_Training_Guide.md` | Full documentation |
+
+### Outputs
+
+- **OPQ model**: `rotation_matrix.pt` + `codebooks.pt`
+- **Student model (LoRA)**: Adapter weights for merge with base model
+- **Student model (GGUF)**: Quantized model for Ollama serving

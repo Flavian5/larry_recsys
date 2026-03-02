@@ -27,6 +27,7 @@ TeacherModel = Literal[
     "anthropic/claude-3-5-sonnet",
     "anthropic/claude-3-5-haiku",
     "google/gemini-2.0-flash",
+    "google/gemini-2.0-pro",
 ]
 
 
@@ -105,10 +106,13 @@ class GCSPaths(BaseModel, frozen=True):
 class TeacherConfig(BaseModel, frozen=True):
     """Teacher model for query generation."""
 
-    provider: str = "openrouter"
-    model: TeacherModel = "openai/gpt-4o-mini"
+    provider: str = "openrouter"  # "openrouter" or "vertex"
+    model: TeacherModel = "google/gemini-2.0-pro"
     temperature: float = 0.8
     max_tokens: int = 512
+    # GCP Vertex AI specific settings
+    gcp_project: str | None = None
+    gcp_location: str = "us-central1"
 
 
 class RPGConfig(BaseModel, frozen=True):
@@ -185,9 +189,11 @@ class RPGConfig(BaseModel, frozen=True):
             ),
             teacher=TeacherConfig(
                 provider=_get_env_var("RPG_TEACHER_PROVIDER", "openrouter"),
-                model=_get_env_var("RPG_TEACHER_MODEL", "openai/gpt-4o-mini"),
+                model=_get_env_var("RPG_TEACHER_MODEL", "google/gemini-2.0-pro"),
                 temperature=float(_get_env_var("RPG_TEACHER_TEMPERATURE", "0.8")),
                 max_tokens=int(_get_env_var("RPG_TEACHER_MAX_TOKENS", "512")),
+                gcp_project=_get_env_var("RPG_GCP_PROJECT"),
+                gcp_location=_get_env_var("RPG_GCP_LOCATION", "us-central1"),
             ),
             cache=CacheConfig(
                 use_embedding_cache=_get_env_var(

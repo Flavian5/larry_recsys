@@ -232,7 +232,7 @@ def main() -> int:
     print("--- run_sample_queries ---", flush=True)
     print(f"{'='*50}", flush=True)
     t0 = time.perf_counter()
-    query_result = task_run_sample_queries(
+    task_run_sample_queries(
         config=cfg,
         tokens_path=None,
         graph_path=None,
