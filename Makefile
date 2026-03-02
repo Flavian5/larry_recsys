@@ -119,6 +119,27 @@ benchmark-conflation:
 	PYTHONPATH=src $(PYTHON) -m benchmarks.conflation_speed --sample-sizes 10000,100000,250000 --date "$(DATE)" --data-dir "$(DATA_DIR)"
 
 # ------------------------------------------------------------------------------
+# OptionA Retrieval Pipeline (Proof of Concept)
+# Runs: sample gold -> embeddings -> OPQ train -> tokens -> graph -> queries
+# ------------------------------------------------------------------------------
+
+.PHONY: run-optiona-local airflow-trigger-optiona
+
+# Run OptionA retrieval locally (no Airflow required)
+# Options: SAMPLE_SIZE=0 (all gold), QUERY_COUNT=10, TOP_K=10
+# Set SAMPLE_SIZE=1000 to sample instead of using all data
+# Requires: OPENROUTER_API_KEY in .env
+run-optiona-local:
+	@echo "Running OptionA retrieval pipeline locally..."
+	RPG_OPTIONA_SAMPLE_SIZE=$(SAMPLE_SIZE) RPG_OPTIONA_QUERY_COUNT=$(QUERY_COUNT) \
+	PYTHONPATH=src $(PYTHON) -m pipelines.run_optiona_local --sample-size $(SAMPLE_SIZE) --query-count $(QUERY_COUNT) --top-k $(TOP_K)
+
+# Trigger OptionA DAG in Airflow
+airflow-trigger-optiona:
+	RPG_OPTIONA_SAMPLE_SIZE=$(SAMPLE_SIZE) RPG_OPTIONA_QUERY_COUNT=$(QUERY_COUNT) \
+	airflow dags trigger rpg_optiona_retrieval
+
+# ------------------------------------------------------------------------------
 # Convenience: pull data then trigger DAG (same DATE/SAMPLE_SIZE)
 # ------------------------------------------------------------------------------
 
