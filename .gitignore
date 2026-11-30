@@ -226,3 +226,7 @@ __marimo__/
 
 # Keep data files out of git
 data/
+
+# The demo dataset is synthetic and intentionally committed.
+!demo/data/
+!demo/data/*.json

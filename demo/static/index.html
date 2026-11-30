@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hybrid RecSys · synthetic places demo</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Semantic IDs · hybrid retrieval · LLM direct IDs</p>
+          <h1>Recommend places, then show the receipts.</h1>
+          <p class="subtitle">
+            A small synthetic Toronto dataset. Three ways to find candidates, one reranker to order them.
+            No collaborative-filtering baseline — this demo is about what the LLM can do when you ask it for IDs directly.
+          </p>
+        </div>
+        <div class="status-panel">
+          <span class="status-dot" id="status-dot"></span>
+          <div>
+            <strong id="status-label">Loading</strong>
+            <span id="status-detail">checking the demo server</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="meta-strip" aria-label="Dataset summary">
+        <div><span class="meta-value" id="item-count">—</span><span class="meta-label">synthetic places</span></div>
+        <div><span class="meta-value" id="user-count">—</span><span class="meta-label">synthetic users</span></div>
+        <div><span class="meta-value" id="interaction-count">—</span><span class="meta-label">interaction events</span></div>
+        <div><span class="meta-value" id="llm-model">—</span><span class="meta-label">LLM</span></div>
+        <div><span class="meta-value" id="rerank-model">—</span><span class="meta-label">reranker</span></div>
+      </section>
+
+      <main class="layout">
+        <aside class="sidebar" aria-label="Synthetic users">
+          <div class="sidebar-heading">
+            <h2>Pick a person</h2>
+            <span class="hint">Six synthetic profiles</span>
+          </div>
+          <div id="user-list" class="user-list">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+        </aside>
+
+        <section class="workspace">
+          <div id="profile-card" class="profile-card empty-state">
+            Select a person to see their profile and query examples.
+          </div>
+
+          <div class="query-block">
+            <label for="query-input">What are they looking for?</label>
+            <div class="query-row">
+              <input id="query-input" type="text" autocomplete="off" placeholder="e.g. a quiet cafe where I can work for two hours" />
+              <button id="recommend-button" class="primary" type="button">Recommend</button>
+            </div>
+            <div id="example-queries" class="example-queries" aria-label="Example queries"></div>
+            <div id="applied-filters" class="applied-filters"></div>
+          </div>
+
+          <div id="banner" class="banner hidden" role="status"></div>
+
+          <section id="results" class="results hidden" aria-live="polite">
+            <div class="results-header">
+              <div>
+                <p class="eyebrow">Ordered by Voyage reranker</p>
+                <h2>Top recommendations</h2>
+              </div>
+              <div id="timing" class="timing"></div>
+            </div>
+            <div id="reranked-list" class="reranked-list"></div>
+
+            <div class="arms-grid">
+              <section class="arm-card">
+                <div class="arm-heading">
+                  <div>
+                    <p class="eyebrow">Generative retrieval</p>
+                    <h3>LLM → IDs directly</h3>
+                  </div>
+                  <span id="llm-latency" class="latency"></span>
+                </div>
+                <p class="arm-note">The model sees the catalog and returns item IDs. No candidate list is supplied.</p>
+                <div id="llm-arm" class="arm-list"></div>
+                <div id="llm-why" class="why"></div>
+              </section>
+
+              <section class="arm-card">
+                <div class="arm-heading">
+                  <div>
+                    <p class="eyebrow">Lexical arm</p>
+                    <h3>BM25</h3>
+                  </div>
+                  <span id="bm25-count" class="latency"></span>
+                </div>
+                <p class="arm-note">Basic keyword scoring over names, tags, neighborhoods, and descriptions.</p>
+                <div id="bm25-arm" class="arm-list"></div>
+              </section>
+
+              <section class="arm-card">
+                <div class="arm-heading">
+                  <div>
+                    <p class="eyebrow">Vector arm</p>
+                    <h3>Dense embeddings</h3>
+                  </div>
+                  <span id="dense-count" class="latency"></span>
+                </div>
+                <p class="arm-note">Hashed text embeddings and exact cosine at demo scale; same interface as an ANN index.</p>
+                <div id="dense-arm" class="arm-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <footer class="footer">
+            <strong>Synthetic data only.</strong> The people, histories, and places are invented for this demo.
+            The dense arm is exact cosine over a small catalog, not a production ANN index.
+          </footer>
+        </section>
+      </main>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

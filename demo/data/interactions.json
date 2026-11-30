@@ -1,0 +1,152 @@
+[
+  {
+    "user_id": "user_maya",
+    "item_id": "item_coffee_01",
+    "event": "save",
+    "timestamp": "2026-09-10"
+  },
+  {
+    "user_id": "user_maya",
+    "item_id": "item_book_01",
+    "event": "visit",
+    "timestamp": "2026-09-19"
+  },
+  {
+    "user_id": "user_maya",
+    "item_id": "item_ramen_03",
+    "event": "click",
+    "timestamp": "2026-09-28"
+  },
+  {
+    "user_id": "user_maya",
+    "item_id": "item_music_02",
+    "event": "save",
+    "timestamp": "2026-10-07"
+  },
+  {
+    "user_id": "user_maya",
+    "item_id": "item_bakery_02",
+    "event": "visit",
+    "timestamp": "2026-10-16"
+  },
+  {
+    "user_id": "user_jonah",
+    "item_id": "item_ramen_02",
+    "event": "save",
+    "timestamp": "2026-09-11"
+  },
+  {
+    "user_id": "user_jonah",
+    "item_id": "item_bar_02",
+    "event": "visit",
+    "timestamp": "2026-09-20"
+  },
+  {
+    "user_id": "user_jonah",
+    "item_id": "item_active_01",
+    "event": "click",
+    "timestamp": "2026-09-29"
+  },
+  {
+    "user_id": "user_jonah",
+    "item_id": "item_music_01",
+    "event": "save",
+    "timestamp": "2026-10-08"
+  },
+  {
+    "user_id": "user_jonah",
+    "item_id": "item_coffee_02",
+    "event": "visit",
+    "timestamp": "2026-10-17"
+  },
+  {
+    "user_id": "user_elena",
+    "item_id": "item_bakery_01",
+    "event": "save",
+    "timestamp": "2026-09-11"
+  },
+  {
+    "user_id": "user_elena",
+    "item_id": "item_bar_04",
+    "event": "visit",
+    "timestamp": "2026-09-20"
+  },
+  {
+    "user_id": "user_elena",
+    "item_id": "item_market_02",
+    "event": "click",
+    "timestamp": "2026-09-29"
+  },
+  {
+    "user_id": "user_elena",
+    "item_id": "item_music_02",
+    "event": "save",
+    "timestamp": "2026-10-08"
+  },
+  {
+    "user_id": "user_elena",
+    "item_id": "item_coffee_06",
+    "event": "visit",
+    "timestamp": "2026-10-17"
+  },
+  {
+    "user_id": "user_sam",
+    "item_id": "item_coffee_03",
+    "event": "save",
+    "timestamp": "2026-09-09"
+  },
+  {
+    "user_id": "user_sam",
+    "item_id": "item_book_01",
+    "event": "visit",
+    "timestamp": "2026-09-18"
+  },
+  {
+    "user_id": "user_sam",
+    "item_id": "item_ramen_03",
+    "event": "click",
+    "timestamp": "2026-09-27"
+  },
+  {
+    "user_id": "user_sam",
+    "item_id": "item_park_02",
+    "event": "save",
+    "timestamp": "2026-10-06"
+  },
+  {
+    "user_id": "user_sam",
+    "item_id": "item_book_02",
+    "event": "visit",
+    "timestamp": "2026-10-15"
+  },
+  {
+    "user_id": "user_priya",
+    "item_id": "item_bakery_01",
+    "event": "save",
+    "timestamp": "2026-09-11"
+  },
+  {
+    "user_id": "user_priya",
+    "item_id": "item_park_02",
+    "event": "visit",
+    "timestamp": "2026-09-20"
+  },
+  {
+    "user_id": "user_priya",
+    "item_id": "item_coffee_04",
+    "event": "click",
+    "timestamp": "2026-09-29"
+  },
+  {
+    "user_id": "user_priya",
+    "item_id": "item_book_04",
+    "event": "save",
+    "timestamp": "2026-10-08"
+  },
+  {
+    "user_id": "user_priya",
+    "item_id": "item_ramen_04",
+    "event": "visit",
+    "timestamp": "2026-10-17"
+  }
+]
