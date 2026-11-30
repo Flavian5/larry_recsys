@@ -57,16 +57,20 @@ async function init() {
     $("#interaction-count").textContent = data.counts.interactions;
     $("#llm-model").textContent = data.models.llm;
     $("#rerank-model").textContent = data.models.reranker;
-    $("#llm-model").title = data.models.llm;
-    $("#rerank-model").title = data.models.reranker;
+    $("#llm-model").title = `${data.models.llm} (DeepSeek direct)`;
+    $("#rerank-model").title = `${data.models.reranker} (OpenRouter)`;
 
     renderUsers();
     selectUser(data.users[0]);
-    setStatus(
-      data.has_key ? "live" : "cached",
-      data.has_key ? "Live mode" : "Cached examples",
-      data.has_key ? "OpenRouter key detected on the server" : "Set OPENROUTER_API_KEY for live calls",
-    );
+    const hasLlm = Boolean(data.has_keys?.llm);
+    const hasRerank = Boolean(data.has_keys?.rerank);
+    if (hasLlm && hasRerank) {
+      setStatus("live", "Live mode", "DeepSeek direct + OpenRouter reranker");
+    } else if (hasLlm || hasRerank) {
+      setStatus("live", "Partial live mode", "One provider key is missing; see warnings");
+    } else {
+      setStatus("cached", "Cached examples", "Set DEEPSEEK_API_KEY and OPENROUTER_API_KEY for live calls");
+    }
 
     const params = new URLSearchParams(window.location.search);
     const requestedUser = params.get("user");
@@ -180,9 +184,9 @@ async function runRecommendation() {
     }
     renderResults(payload);
     if (payload.mode === "cached") {
-      setStatus("cached", "Cached example", "Set OPENROUTER_API_KEY for live generation");
+      setStatus("cached", "Cached example", "Set DEEPSEEK_API_KEY and OPENROUTER_API_KEY for live generation");
     } else {
-      setStatus("live", "Live result", "OpenRouter LLM + Voyage reranker");
+      setStatus("live", "Live result", "DeepSeek V4.1 Flash + Voyage reranker");
     }
   } catch (error) {
     setStatus("", "Request failed", "See the message below");

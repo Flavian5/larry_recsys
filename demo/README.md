@@ -2,7 +2,7 @@
 
 A small, self-contained demo of the pipeline we are aiming at:
 
-1. **Direct LLM IDs** — the model sees a catalog of places and returns item IDs without a candidate list.
+1. **Direct LLM IDs** — DeepSeek V4.1 Flash sees a catalog of places and returns item IDs without a candidate list.
 2. **BM25 arm** — a basic lexical retriever over names, tags, neighborhoods, and descriptions.
 3. **Dense arm** — a deterministic hashed text embedding and cosine search. At this catalog size exact search is simpler than an ANN index; the interface is the one you would back with HNSW/FAISS later.
 4. **Voyage rerank** — the union of the three candidate sets is ordered by `mongodb/rerank-3-lite` through OpenRouter's `/api/v1/rerank`.
@@ -17,14 +17,13 @@ python3 build_synthetic.py       # regenerate the JSON dataset (optional)
 python3 server.py                # http://127.0.0.1:8000
 ```
 
-For live LLM and reranker calls:
+Provider keys are loaded automatically from the local sibling-repo dotenv files, preferring a dotenv that contains both keys. The current expected pair is `DEEPSEEK_API_KEY` and `OPENROUTER_API_KEY`; the loader also understands `REVIEW_PRIMARY_*` / `REVIEW_FALLBACK_*` aliases. To point at a specific file:
 
 ```bash
-export OPENROUTER_API_KEY="..."
-python3 server.py
+RECSYS_ENV_FILE=/path/to/other-repo/.env python3 server.py
 ```
 
-Without a key, the UI serves the committed cached examples. To force cached mode even when a key is present:
+Without keys, the UI serves the committed cached examples. To force cached mode even when keys are present:
 
 ```bash
 RECSYS_USE_CACHE=1 python3 server.py
@@ -39,11 +38,12 @@ http://127.0.0.1:8000/?user=user_maya&q=a+quiet+cafe+where+I+can+work
 Models are configurable:
 
 ```bash
-export RECSYS_LLM_MODEL="openai/gpt-4.1-mini"
+export DEEPSEEK_MODEL="deepseek-flash"       # direct API alias for DeepSeek V4.1 Flash
+export RECSYS_LLM_LABEL="deepseek-v4.1-flash"
 export RECSYS_RERANK_MODEL="mongodb/rerank-3-lite"
 ```
 
-`mongodb/rerank-3-lite` is the current small VoyageAI/MongoDB reranker (released September 2026). `mongodb/rerank-2.5-lite` also works if you need the previous generation.
+`deepseek-flash` is the DeepSeek direct API id for the V4.1 Flash model. `mongodb/rerank-3-lite` is the current small VoyageAI/MongoDB reranker (released September 2026). `mongodb/rerank-2.5-lite` also works if you need the previous generation.
 
 ## What is synthetic
 
@@ -77,11 +77,10 @@ and returns:
 ## Regenerate cached examples
 
 ```bash
-export OPENROUTER_API_KEY="..."
 python3 build_cached_results.py
 ```
 
-This makes one real LLM call and one real rerank call per example query and writes `data/cached_results.json`. The cache contains no credentials.
+This loads the sibling-repo dotenv, makes one DeepSeek call and one OpenRouter rerank call per example query, and writes `data/cached_results.json`. The cache contains no credentials.
 
 ## Tests
 

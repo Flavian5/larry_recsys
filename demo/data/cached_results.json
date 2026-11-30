@@ -41,8 +41,11 @@
     "retrieval_pool": 3,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -190,7 +193,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_coffee_01",
           "item_coffee_07"
@@ -238,9 +243,9 @@
             "stroller_friendly": false
           }
         ],
-        "why": "Both Quiet Hours Coffee and Kensington Filter are quiet cafes in Kensington with laptop-friendly seating, outlets, wifi, vegetarian options, and no music, ideal for working for two hours.",
+        "why": "Both are quiet Kensington coffee bars with laptop-friendly seating, outlets, wifi, and vegetarian snacks.",
         "invalid_ids": [],
-        "latency_ms": 1473
+        "latency_ms": 5307
       }
     },
     "reranked": [
@@ -266,7 +271,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.8603617548942566,
+        "score": 0.860442042350769,
         "sources": [
           "bm25",
           "dense",
@@ -294,7 +299,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.8083322048187256,
+        "score": 0.807516872882843,
         "sources": [
           "bm25",
           "dense",
@@ -322,7 +327,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.6426265835762024,
+        "score": 0.6424303650856018,
         "sources": [
           "bm25",
           "dense"
@@ -332,8 +337,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1625,
-      "rerank": 151
+      "total": 5479,
+      "rerank": 171
     }
   },
   "user_maya::a used bookstore with a strong science section": {
@@ -374,8 +379,11 @@
     "retrieval_pool": 5,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -603,7 +611,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_book_01"
         ],
@@ -628,9 +638,9 @@
             "stroller_friendly": false
           }
         ],
-        "why": "Type & Timber is a quiet used bookstore in Annex with a deep science section and a quiet reading nook.",
+        "why": "A used bookstore with a deep science and philosophy section and a quiet reading nook.",
         "invalid_ids": [],
-        "latency_ms": 1608
+        "latency_ms": 1700
       }
     },
     "reranked": [
@@ -769,8 +779,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1886,
-      "rerank": 276
+      "total": 2554,
+      "rerank": 852
     }
   },
   "user_maya::vegetarian ramen that is still open late": {
@@ -811,8 +821,11 @@
     "retrieval_pool": 2,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -908,9 +921,12 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
-          "item_ramen_01"
+          "item_ramen_01",
+          "item_ramen_02"
         ],
         "items": [
           {
@@ -931,11 +947,30 @@
             "noise": "moderate",
             "late": true,
             "stroller_friendly": false
+          },
+          {
+            "id": "item_ramen_02",
+            "name": "Midnight Noodle Bar",
+            "category": "Ramen",
+            "neighborhood": "Queen West",
+            "city": "Toronto",
+            "description": "A loud late-night noodle bar with spicy miso, vegan mushroom broth, and a standing-only back room. Open until 1am on weekends.",
+            "tags": [
+              "ramen",
+              "late",
+              "vegan",
+              "loud",
+              "queen-west"
+            ],
+            "price": "$$",
+            "noise": "loud",
+            "late": true,
+            "stroller_friendly": false
           }
         ],
-        "why": "Kensington Tonkotsu offers vegetarian ramen, is open late, and is located in Kensington.",
+        "why": "Kensington Tonkotsu serves vegetarian broth until 11pm, and Midnight Noodle Bar has vegan mushroom broth and stays open until 1am on weekends.",
         "invalid_ids": [],
-        "latency_ms": 982
+        "latency_ms": 4282
       }
     },
     "reranked": [
@@ -959,7 +994,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.8889028429985046,
+        "score": 0.8889127969741821,
         "sources": [
           "bm25",
           "dense",
@@ -986,18 +1021,19 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.8372695446014404,
+        "score": 0.8374685049057007,
         "sources": [
           "bm25",
-          "dense"
+          "dense",
+          "llm"
         ]
       }
     ],
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1142,
-      "rerank": 159
+      "total": 4483,
+      "rerank": 200
     }
   },
   "user_jonah::late-night ramen around Queen West": {
@@ -1042,8 +1078,11 @@
     "retrieval_pool": 2,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -1139,7 +1178,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_ramen_02"
         ],
@@ -1164,9 +1205,9 @@
             "stroller_friendly": false
           }
         ],
-        "why": "Midnight Noodle Bar is a loud late-night ramen spot in Queen West open until 1am on weekends.",
+        "why": "A loud late-night Queen West noodle bar open until 1am on weekends.",
         "invalid_ids": [],
-        "latency_ms": 1726
+        "latency_ms": 2079
       }
     },
     "reranked": [
@@ -1190,7 +1231,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.9006137251853943,
+        "score": 0.900783360004425,
         "sources": [
           "bm25",
           "dense",
@@ -1217,7 +1258,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.6727968454360962,
+        "score": 0.6725062727928162,
         "sources": [
           "bm25",
           "dense"
@@ -1227,8 +1268,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1938,
-      "rerank": 210
+      "total": 2224,
+      "rerank": 143
     }
   },
   "user_jonah::a loud bar with local beer and board games": {
@@ -1269,8 +1310,11 @@
     "retrieval_pool": 3,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -1412,7 +1456,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_bar_02"
         ],
@@ -1437,9 +1483,9 @@
             "stroller_friendly": false
           }
         ],
-        "why": "Junction Taproom is a loud bar with local beer and board games, matching all user preferences.",
+        "why": "A loud taproom with local beer and board games.",
         "invalid_ids": [],
-        "latency_ms": 1276
+        "latency_ms": 2108
       }
     },
     "reranked": [
@@ -1463,7 +1509,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.9170146584510803,
+        "score": 0.9172972440719604,
         "sources": [
           "bm25",
           "dense",
@@ -1491,7 +1537,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.6247363686561584,
+        "score": 0.6249083876609802,
         "sources": [
           "bm25",
           "dense"
@@ -1517,7 +1563,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.5127698183059692,
+        "score": 0.5131610631942749,
         "sources": [
           "bm25",
           "dense"
@@ -1527,8 +1573,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1437,
-      "rerank": 160
+      "total": 2248,
+      "rerank": 138
     }
   },
   "user_jonah::a climbing gym I can drop into after work": {
@@ -1569,8 +1615,11 @@
     "retrieval_pool": 4,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -1754,7 +1803,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_active_01"
         ],
@@ -1779,9 +1830,9 @@
             "stroller_friendly": false
           }
         ],
-        "why": "Basecamp Climbing in Junction offers drop-in passes and a friendly after-work crowd for climbing.",
+        "why": "A bouldering gym with drop-in passes, rental shoes, and a friendly after-work crowd.",
         "invalid_ids": [],
-        "latency_ms": 1081
+        "latency_ms": 2032
       }
     },
     "reranked": [
@@ -1858,7 +1909,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.32459259033203125,
+        "score": 0.32430726289749146,
         "sources": [
           "bm25",
           "dense"
@@ -1894,8 +1945,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1223,
-      "rerank": 140
+      "total": 2259,
+      "rerank": 226
     }
   },
   "user_elena::a bakery for a weekend-morning croissant run": {
@@ -1937,8 +1988,11 @@
     "retrieval_pool": 2,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -2034,11 +2088,11 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
-          "item_bakery_01",
-          "item_bakery_02",
-          "item_bakery_04"
+          "item_bakery_01"
         ],
         "items": [
           {
@@ -2059,49 +2113,11 @@
             "noise": "moderate",
             "late": false,
             "stroller_friendly": true
-          },
-          {
-            "id": "item_bakery_02",
-            "name": "Sourdough Side",
-            "category": "Bakery",
-            "neighborhood": "Kensington",
-            "city": "Toronto",
-            "description": "A market bakery with long-fermented sourdough, vegan focaccia, and a Saturday line that wraps around the corner. Cash and card accepted.",
-            "tags": [
-              "bakery",
-              "sourdough",
-              "vegan",
-              "market",
-              "kensington"
-            ],
-            "price": "$",
-            "noise": "moderate",
-            "late": false,
-            "stroller_friendly": true
-          },
-          {
-            "id": "item_bakery_04",
-            "name": "Junction Bakehouse",
-            "category": "Bakery",
-            "neighborhood": "Junction",
-            "city": "Toronto",
-            "description": "A neighborhood bakery with giant cinnamon buns, a kids' corner, and picnic tables outside. Opens early on weekends.",
-            "tags": [
-              "bakery",
-              "cinnamon-bun",
-              "family",
-              "early",
-              "junction"
-            ],
-            "price": "$",
-            "noise": "moderate",
-            "late": false,
-            "stroller_friendly": true
           }
         ],
-        "why": "These bakeries open early on weekends, offer croissants or popular baked goods, and are stroller-friendly or well-known for laminated croissants, fitting a weekend-morning croissant run.",
+        "why": "Butter & Crumb is a bakery known for laminated croissants and a 7am opening.",
         "invalid_ids": [],
-        "latency_ms": 2245
+        "latency_ms": 3289
       }
     },
     "reranked": [
@@ -2125,7 +2141,7 @@
           "late": false,
           "stroller_friendly": true
         },
-        "score": 0.8387287855148315,
+        "score": 0.8395000696182251,
         "sources": [
           "bm25",
           "dense",
@@ -2152,44 +2168,18 @@
           "late": false,
           "stroller_friendly": true
         },
-        "score": 0.6338923573493958,
+        "score": 0.6331619620323181,
         "sources": [
           "bm25",
-          "dense",
-          "llm"
-        ]
-      },
-      {
-        "item": {
-          "id": "item_bakery_02",
-          "name": "Sourdough Side",
-          "category": "Bakery",
-          "neighborhood": "Kensington",
-          "city": "Toronto",
-          "description": "A market bakery with long-fermented sourdough, vegan focaccia, and a Saturday line that wraps around the corner. Cash and card accepted.",
-          "tags": [
-            "bakery",
-            "sourdough",
-            "vegan",
-            "market",
-            "kensington"
-          ],
-          "price": "$",
-          "noise": "moderate",
-          "late": false,
-          "stroller_friendly": true
-        },
-        "score": 0.5671910643577576,
-        "sources": [
-          "llm"
+          "dense"
         ]
       }
     ],
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 2400,
-      "rerank": 154
+      "total": 3436,
+      "rerank": 146
     }
   },
   "user_elena::a natural wine bar with small plates": {
@@ -2230,8 +2220,11 @@
     "retrieval_pool": 5,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -2461,7 +2454,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_bar_04"
         ],
@@ -2486,9 +2481,9 @@
             "stroller_friendly": false
           }
         ],
-        "why": "Natural Selection is a cozy natural-wine bar with small plates located in Little Italy, matching the request perfectly.",
+        "why": "A cozy natural-wine bar with small plates, candlelight, and knowledgeable staff.",
         "invalid_ids": [],
-        "latency_ms": 1260
+        "latency_ms": 2230
       }
     },
     "reranked": [
@@ -2512,7 +2507,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.9222289323806763,
+        "score": 0.9223042726516724,
         "sources": [
           "bm25",
           "dense",
@@ -2540,7 +2535,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.3416653871536255,
+        "score": 0.3420424461364746,
         "sources": [
           "bm25",
           "dense"
@@ -2566,7 +2561,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.3205222189426422,
+        "score": 0.320993572473526,
         "sources": [
           "bm25",
           "dense"
@@ -2592,7 +2587,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.3068788945674896,
+        "score": 0.3070055842399597,
         "sources": [
           "bm25",
           "dense"
@@ -2618,7 +2613,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.28792405128479004,
+        "score": 0.2878957986831665,
         "sources": [
           "bm25",
           "dense"
@@ -2628,8 +2623,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1396,
-      "rerank": 135
+      "total": 2380,
+      "rerank": 149
     }
   },
   "user_elena::a jazz show that is not too formal": {
@@ -2670,8 +2665,11 @@
     "retrieval_pool": 4,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -2857,31 +2855,13 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
-          "item_music_02",
           "item_music_04"
         ],
         "items": [
-          {
-            "id": "item_music_02",
-            "name": "Burdock Music Hall",
-            "category": "Music",
-            "neighborhood": "Little Italy",
-            "city": "Toronto",
-            "description": "An intimate seated room for jazz and experimental music, with a small bar and excellent sound. Most shows start at 8pm.",
-            "tags": [
-              "music",
-              "jazz",
-              "intimate",
-              "seated",
-              "little-italy"
-            ],
-            "price": "$$",
-            "noise": "moderate",
-            "late": false,
-            "stroller_friendly": false
-          },
           {
             "id": "item_music_04",
             "name": "The Rex",
@@ -2902,9 +2882,9 @@
             "stroller_friendly": false
           }
         ],
-        "why": "Both Burdock Music Hall and The Rex offer jazz shows in Little Italy and Queen West with a moderate or casual noise level and a relaxed atmosphere.",
+        "why": "The Rex is a casual jazz bar with afternoon sets and a long bar.",
         "invalid_ids": [],
-        "latency_ms": 1460
+        "latency_ms": 2944
       }
     },
     "reranked": [
@@ -2928,11 +2908,10 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.8426986932754517,
+        "score": 0.8426305055618286,
         "sources": [
           "bm25",
-          "dense",
-          "llm"
+          "dense"
         ]
       },
       {
@@ -2955,7 +2934,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.7644141912460327,
+        "score": 0.764178991317749,
         "sources": [
           "bm25",
           "dense",
@@ -2982,7 +2961,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.44745370745658875,
+        "score": 0.448295533657074,
         "sources": [
           "bm25",
           "dense"
@@ -3009,7 +2988,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.4192485213279724,
+        "score": 0.418500155210495,
         "sources": [
           "bm25",
           "dense"
@@ -3019,8 +2998,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1638,
-      "rerank": 177
+      "total": 3144,
+      "rerank": 198
     }
   },
   "user_sam::a quiet place to study with outlets near the Annex": {
@@ -3063,8 +3042,11 @@
     "retrieval_pool": 6,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -3338,12 +3320,11 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
-          "item_coffee_03",
-          "item_coffee_07",
-          "item_book_01",
-          "item_park_02"
+          "item_coffee_03"
         ],
         "items": [
           {
@@ -3365,69 +3346,11 @@
             "noise": "quiet",
             "late": false,
             "stroller_friendly": false
-          },
-          {
-            "id": "item_coffee_07",
-            "name": "Kensington Filter",
-            "category": "Coffee",
-            "neighborhood": "Kensington",
-            "city": "Toronto",
-            "description": "A tiny filter-coffee bar with a communal table, outlets, wifi, and a strict quiet policy. Vegetarian snacks and no music.",
-            "tags": [
-              "quiet",
-              "laptop-friendly",
-              "outlets",
-              "wifi",
-              "vegetarian",
-              "kensington"
-            ],
-            "price": "$",
-            "noise": "quiet",
-            "late": false,
-            "stroller_friendly": false
-          },
-          {
-            "id": "item_book_01",
-            "name": "Type & Timber",
-            "category": "Bookstore",
-            "neighborhood": "Annex",
-            "city": "Toronto",
-            "description": "A used bookstore with a deep science and philosophy section, rolling ladders, and a quiet reading nook in the back.",
-            "tags": [
-              "bookstore",
-              "used",
-              "science",
-              "quiet",
-              "annex"
-            ],
-            "price": "$",
-            "noise": "quiet",
-            "late": false,
-            "stroller_friendly": false
-          },
-          {
-            "id": "item_park_02",
-            "name": "Corktown Common",
-            "category": "Park",
-            "neighborhood": "Corktown",
-            "city": "Toronto",
-            "description": "A quiet modern park with wide paths, a playground, a splash pad, and benches facing the skyline. Good for strollers.",
-            "tags": [
-              "park",
-              "quiet",
-              "stroller-friendly",
-              "playground",
-              "corktown"
-            ],
-            "price": "Free",
-            "noise": "quiet",
-            "late": false,
-            "stroller_friendly": true
           }
         ],
-        "why": "These quiet Annex spots offer outlets for studying, cheap vegetarian food, science fiction books, and a quiet park bench for reading.",
+        "why": "Cafe Lento is a calm Annex study cafe with long tables, reliable wifi, outlets, and a no-phone-calls policy.",
         "invalid_ids": [],
-        "latency_ms": 4410
+        "latency_ms": 5764
       }
     },
     "reranked": [
@@ -3452,7 +3375,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.871048092842102,
+        "score": 0.8712364435195923,
         "sources": [
           "bm25",
           "dense",
@@ -3479,7 +3402,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.825158953666687,
+        "score": 0.8248710632324219,
         "sources": [
           "bm25",
           "dense"
@@ -3505,62 +3428,10 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.7635544538497925,
+        "score": 0.7637926340103149,
         "sources": [
           "bm25",
-          "dense",
-          "llm"
-        ]
-      },
-      {
-        "item": {
-          "id": "item_coffee_07",
-          "name": "Kensington Filter",
-          "category": "Coffee",
-          "neighborhood": "Kensington",
-          "city": "Toronto",
-          "description": "A tiny filter-coffee bar with a communal table, outlets, wifi, and a strict quiet policy. Vegetarian snacks and no music.",
-          "tags": [
-            "quiet",
-            "laptop-friendly",
-            "outlets",
-            "wifi",
-            "vegetarian",
-            "kensington"
-          ],
-          "price": "$",
-          "noise": "quiet",
-          "late": false,
-          "stroller_friendly": false
-        },
-        "score": 0.7273927927017212,
-        "sources": [
-          "llm"
-        ]
-      },
-      {
-        "item": {
-          "id": "item_park_02",
-          "name": "Corktown Common",
-          "category": "Park",
-          "neighborhood": "Corktown",
-          "city": "Toronto",
-          "description": "A quiet modern park with wide paths, a playground, a splash pad, and benches facing the skyline. Good for strollers.",
-          "tags": [
-            "park",
-            "quiet",
-            "stroller-friendly",
-            "playground",
-            "corktown"
-          ],
-          "price": "Free",
-          "noise": "quiet",
-          "late": false,
-          "stroller_friendly": true
-        },
-        "score": 0.6343785524368286,
-        "sources": [
-          "llm"
+          "dense"
         ]
       },
       {
@@ -3583,7 +3454,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.5259735584259033,
+        "score": 0.5262556076049805,
         "sources": [
           "bm25",
           "dense"
@@ -3609,7 +3480,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.40600958466529846,
+        "score": 0.4059634804725647,
         "sources": [
           "bm25",
           "dense"
@@ -3635,7 +3506,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.3419487774372101,
+        "score": 0.3419744372367859,
         "sources": [
           "bm25",
           "dense"
@@ -3645,8 +3516,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 4725,
-      "rerank": 315
+      "total": 5961,
+      "rerank": 196
     }
   },
   "user_sam::cheap vegetarian food near campus": {
@@ -3689,8 +3560,11 @@
     "retrieval_pool": 1,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -3742,12 +3616,11 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
-          "item_ramen_03",
-          "item_coffee_03",
-          "item_coffee_07",
-          "item_book_01"
+          "item_ramen_03"
         ],
         "items": [
           {
@@ -3768,70 +3641,11 @@
             "noise": "quiet",
             "late": false,
             "stroller_friendly": false
-          },
-          {
-            "id": "item_coffee_03",
-            "name": "Cafe Lento",
-            "category": "Coffee",
-            "neighborhood": "Annex",
-            "city": "Toronto",
-            "description": "A calm study cafe near the university with long tables, reliable wifi, outlets, and a strict no-phone-calls policy. Closes at 6pm.",
-            "tags": [
-              "quiet",
-              "study",
-              "outlets",
-              "wifi",
-              "annex",
-              "early-close"
-            ],
-            "price": "$",
-            "noise": "quiet",
-            "late": false,
-            "stroller_friendly": false
-          },
-          {
-            "id": "item_coffee_07",
-            "name": "Kensington Filter",
-            "category": "Coffee",
-            "neighborhood": "Kensington",
-            "city": "Toronto",
-            "description": "A tiny filter-coffee bar with a communal table, outlets, wifi, and a strict quiet policy. Vegetarian snacks and no music.",
-            "tags": [
-              "quiet",
-              "laptop-friendly",
-              "outlets",
-              "wifi",
-              "vegetarian",
-              "kensington"
-            ],
-            "price": "$",
-            "noise": "quiet",
-            "late": false,
-            "stroller_friendly": false
-          },
-          {
-            "id": "item_book_01",
-            "name": "Type & Timber",
-            "category": "Bookstore",
-            "neighborhood": "Annex",
-            "city": "Toronto",
-            "description": "A used bookstore with a deep science and philosophy section, rolling ladders, and a quiet reading nook in the back.",
-            "tags": [
-              "bookstore",
-              "used",
-              "science",
-              "quiet",
-              "annex"
-            ],
-            "price": "$",
-            "noise": "quiet",
-            "late": false,
-            "stroller_friendly": false
           }
         ],
-        "why": "These quiet, affordable vegetarian-friendly spots near campus in the Annex offer cheap vegetarian food and study-friendly environments.",
+        "why": "A quiet, affordable Annex ramen shop near campus with a vegetarian bowl under $15.",
         "invalid_ids": [],
-        "latency_ms": 1378
+        "latency_ms": 4362
       }
     },
     "reranked": [
@@ -3855,87 +3669,10 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.8961795568466187,
+        "score": 0.8966535329818726,
         "sources": [
           "bm25",
           "dense",
-          "llm"
-        ]
-      },
-      {
-        "item": {
-          "id": "item_coffee_03",
-          "name": "Cafe Lento",
-          "category": "Coffee",
-          "neighborhood": "Annex",
-          "city": "Toronto",
-          "description": "A calm study cafe near the university with long tables, reliable wifi, outlets, and a strict no-phone-calls policy. Closes at 6pm.",
-          "tags": [
-            "quiet",
-            "study",
-            "outlets",
-            "wifi",
-            "annex",
-            "early-close"
-          ],
-          "price": "$",
-          "noise": "quiet",
-          "late": false,
-          "stroller_friendly": false
-        },
-        "score": 0.7289727926254272,
-        "sources": [
-          "llm"
-        ]
-      },
-      {
-        "item": {
-          "id": "item_coffee_07",
-          "name": "Kensington Filter",
-          "category": "Coffee",
-          "neighborhood": "Kensington",
-          "city": "Toronto",
-          "description": "A tiny filter-coffee bar with a communal table, outlets, wifi, and a strict quiet policy. Vegetarian snacks and no music.",
-          "tags": [
-            "quiet",
-            "laptop-friendly",
-            "outlets",
-            "wifi",
-            "vegetarian",
-            "kensington"
-          ],
-          "price": "$",
-          "noise": "quiet",
-          "late": false,
-          "stroller_friendly": false
-        },
-        "score": 0.665412425994873,
-        "sources": [
-          "llm"
-        ]
-      },
-      {
-        "item": {
-          "id": "item_book_01",
-          "name": "Type & Timber",
-          "category": "Bookstore",
-          "neighborhood": "Annex",
-          "city": "Toronto",
-          "description": "A used bookstore with a deep science and philosophy section, rolling ladders, and a quiet reading nook in the back.",
-          "tags": [
-            "bookstore",
-            "used",
-            "science",
-            "quiet",
-            "annex"
-          ],
-          "price": "$",
-          "noise": "quiet",
-          "late": false,
-          "stroller_friendly": false
-        },
-        "score": 0.6497412919998169,
-        "sources": [
           "llm"
         ]
       }
@@ -3943,8 +3680,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1564,
-      "rerank": 186
+      "total": 4560,
+      "rerank": 197
     }
   },
   "user_sam::a park bench where I can read for an hour": {
@@ -3985,8 +3722,11 @@
     "retrieval_pool": 5,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -4214,24 +3954,26 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
-          "item_park_02"
+          "item_park_05"
         ],
         "items": [
           {
-            "id": "item_park_02",
-            "name": "Corktown Common",
+            "id": "item_park_05",
+            "name": "Music Garden",
             "category": "Park",
-            "neighborhood": "Corktown",
+            "neighborhood": "Harbourfront",
             "city": "Toronto",
-            "description": "A quiet modern park with wide paths, a playground, a splash pad, and benches facing the skyline. Good for strollers.",
+            "description": "A small waterfront garden with classical-music-inspired landscaping, quiet benches, and lake breezes. Best on a weekday morning.",
             "tags": [
               "park",
+              "waterfront",
               "quiet",
-              "stroller-friendly",
-              "playground",
-              "corktown"
+              "benches",
+              "harbourfront"
             ],
             "price": "Free",
             "noise": "quiet",
@@ -4239,9 +3981,9 @@
             "stroller_friendly": true
           }
         ],
-        "why": "Corktown Common is a quiet park with benches ideal for reading and stroller-friendly paths.",
+        "why": "It has quiet benches and lake breezes, making it a good spot for reading.",
         "invalid_ids": [],
-        "latency_ms": 1367
+        "latency_ms": 3504
       }
     },
     "reranked": [
@@ -4268,8 +4010,7 @@
         "score": 0.7126342058181763,
         "sources": [
           "bm25",
-          "dense",
-          "llm"
+          "dense"
         ]
       },
       {
@@ -4318,10 +4059,11 @@
           "late": false,
           "stroller_friendly": true
         },
-        "score": 0.6007071137428284,
+        "score": 0.6017059087753296,
         "sources": [
           "bm25",
-          "dense"
+          "dense",
+          "llm"
         ]
       },
       {
@@ -4380,8 +4122,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1529,
-      "rerank": 161
+      "total": 3663,
+      "rerank": 157
     }
   },
   "user_priya::a stroller-friendly bakery open early": {
@@ -4422,8 +4164,11 @@
     "retrieval_pool": 2,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -4519,7 +4264,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_bakery_01"
         ],
@@ -4544,9 +4291,9 @@
             "stroller_friendly": true
           }
         ],
-        "why": "Butter & Crumb is a stroller-friendly bakery in Leslieville that opens early at 7am.",
+        "why": "A bright, stroller-friendly Leslieville bakery with a 7am opening and a small table area.",
         "invalid_ids": [],
-        "latency_ms": 1464
+        "latency_ms": 5169
       }
     },
     "reranked": [
@@ -4607,8 +4354,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1622,
-      "rerank": 157
+      "total": 5462,
+      "rerank": 292
     }
   },
   "user_priya::a calm park with a playground": {
@@ -4649,8 +4396,11 @@
     "retrieval_pool": 3,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -4790,7 +4540,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_park_02"
         ],
@@ -4815,9 +4567,9 @@
             "stroller_friendly": true
           }
         ],
-        "why": "Corktown Common is a quiet, stroller-friendly park with a playground, perfect for calm family outings.",
+        "why": "Corktown Common is a quiet modern park with a playground and stroller-friendly paths.",
         "invalid_ids": [],
-        "latency_ms": 1385
+        "latency_ms": 3053
       }
     },
     "reranked": [
@@ -4841,7 +4593,7 @@
           "late": false,
           "stroller_friendly": true
         },
-        "score": 0.8848453164100647,
+        "score": 0.8845713138580322,
         "sources": [
           "bm25",
           "dense",
@@ -4868,7 +4620,7 @@
           "late": false,
           "stroller_friendly": true
         },
-        "score": 0.510847270488739,
+        "score": 0.5104877948760986,
         "sources": [
           "bm25",
           "dense"
@@ -4894,7 +4646,7 @@
           "late": false,
           "stroller_friendly": true
         },
-        "score": 0.4103333055973053,
+        "score": 0.4104825258255005,
         "sources": [
           "bm25",
           "dense"
@@ -4904,8 +4656,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1533,
-      "rerank": 147
+      "total": 3213,
+      "rerank": 160
     }
   },
   "user_priya::a casual dinner spot that will not be too loud": {
@@ -4946,8 +4698,11 @@
     "retrieval_pool": 1,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -5001,58 +4756,105 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
-          "item_dinner_02"
+          "item_ramen_04",
+          "item_ramen_03"
         ],
         "items": [
           {
-            "id": "item_dinner_02",
-            "name": "Quiet Table",
-            "category": "Restaurant",
-            "neighborhood": "Distillery District",
+            "id": "item_ramen_04",
+            "name": "Riverside Ramen",
+            "category": "Ramen",
+            "neighborhood": "Riverside",
             "city": "Toronto",
-            "description": "A calm, low-lit restaurant with a short seasonal menu and plenty of space between tables. Good for a conversation-heavy dinner.",
+            "description": "A family-run ramen room with mild broths, high chairs, and a stroller parking area by the door. Weekend lunches are busy but calm.",
             "tags": [
-              "restaurant",
-              "dinner",
-              "quiet",
-              "seasonal",
-              "distillery"
+              "ramen",
+              "stroller-friendly",
+              "family",
+              "mild",
+              "riverside"
             ],
-            "price": "$$$",
+            "price": "$$",
+            "noise": "moderate",
+            "late": false,
+            "stroller_friendly": true
+          },
+          {
+            "id": "item_ramen_03",
+            "name": "Shoyu House",
+            "category": "Ramen",
+            "neighborhood": "Annex",
+            "city": "Toronto",
+            "description": "A quiet, affordable shoyu ramen shop near campus. The vegetarian bowl is under $15 and the tables are good for a solo meal.",
+            "tags": [
+              "ramen",
+              "vegetarian",
+              "budget",
+              "quiet",
+              "annex"
+            ],
+            "price": "$",
             "noise": "quiet",
             "late": false,
             "stroller_friendly": false
           }
         ],
-        "why": "Quiet Table is a calm, quiet restaurant ideal for a conversation-heavy casual dinner.",
+        "why": "Riverside Ramen is a family-run, stroller-friendly room with mild broths and calm weekends, and Shoyu House is a quiet, affordable ramen shop.",
         "invalid_ids": [],
-        "latency_ms": 1347
+        "latency_ms": 24178
       }
     },
     "reranked": [
       {
         "item": {
-          "id": "item_dinner_02",
-          "name": "Quiet Table",
-          "category": "Restaurant",
-          "neighborhood": "Distillery District",
+          "id": "item_ramen_04",
+          "name": "Riverside Ramen",
+          "category": "Ramen",
+          "neighborhood": "Riverside",
           "city": "Toronto",
-          "description": "A calm, low-lit restaurant with a short seasonal menu and plenty of space between tables. Good for a conversation-heavy dinner.",
+          "description": "A family-run ramen room with mild broths, high chairs, and a stroller parking area by the door. Weekend lunches are busy but calm.",
           "tags": [
-            "restaurant",
-            "dinner",
-            "quiet",
-            "seasonal",
-            "distillery"
+            "ramen",
+            "stroller-friendly",
+            "family",
+            "mild",
+            "riverside"
           ],
-          "price": "$$$",
+          "price": "$$",
+          "noise": "moderate",
+          "late": false,
+          "stroller_friendly": true
+        },
+        "score": 0.7913517355918884,
+        "sources": [
+          "llm"
+        ]
+      },
+      {
+        "item": {
+          "id": "item_ramen_03",
+          "name": "Shoyu House",
+          "category": "Ramen",
+          "neighborhood": "Annex",
+          "city": "Toronto",
+          "description": "A quiet, affordable shoyu ramen shop near campus. The vegetarian bowl is under $15 and the tables are good for a solo meal.",
+          "tags": [
+            "ramen",
+            "vegetarian",
+            "budget",
+            "quiet",
+            "annex"
+          ],
+          "price": "$",
           "noise": "quiet",
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.702083170413971,
+        "score": 0.608513593673706,
         "sources": [
           "llm"
         ]
@@ -5078,7 +4880,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.5718016624450684,
+        "score": 0.571757972240448,
         "sources": [
           "bm25",
           "dense"
@@ -5088,8 +4890,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1665,
-      "rerank": 317
+      "total": 24343,
+      "rerank": 165
     }
   },
   "user_alex::one perfect Toronto afternoon: coffee, a bookstore, and a walk by the water": {
@@ -5126,8 +4928,11 @@
     "retrieval_pool": 18,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -5935,27 +5740,29 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
-          "item_coffee_07",
-          "item_book_02",
+          "item_coffee_08",
+          "item_book_03",
           "item_park_05"
         ],
         "items": [
           {
-            "id": "item_coffee_07",
-            "name": "Kensington Filter",
+            "id": "item_coffee_08",
+            "name": "West End Study",
             "category": "Coffee",
-            "neighborhood": "Kensington",
+            "neighborhood": "Queen West",
             "city": "Toronto",
-            "description": "A tiny filter-coffee bar with a communal table, outlets, wifi, and a strict quiet policy. Vegetarian snacks and no music.",
+            "description": "A long, narrow study cafe with good wifi, outlets, and a silent back room. Closes at 7pm; no food beyond pastries.",
             "tags": [
               "quiet",
-              "laptop-friendly",
+              "study",
               "outlets",
               "wifi",
-              "vegetarian",
-              "kensington"
+              "queen-west",
+              "early-close"
             ],
             "price": "$",
             "noise": "quiet",
@@ -5963,22 +5770,22 @@
             "stroller_friendly": false
           },
           {
-            "id": "item_book_02",
-            "name": "Page Break Comics",
+            "id": "item_book_03",
+            "name": "The Margin",
             "category": "Bookstore",
-            "neighborhood": "Kensington",
+            "neighborhood": "Queen West",
             "city": "Toronto",
-            "description": "A tiny comics and zine shop with new issues, local zines, and a friendly owner who will talk your ear off about science fiction.",
+            "description": "An indie bookstore with a small events room, staff picks covering fiction and essays, and late openings on Thursdays.",
             "tags": [
               "bookstore",
-              "comics",
-              "zines",
-              "sci-fi",
-              "kensington"
+              "indie",
+              "events",
+              "late-thursdays",
+              "queen-west"
             ],
-            "price": "$",
-            "noise": "moderate",
-            "late": false,
+            "price": "$$",
+            "noise": "quiet",
+            "late": true,
             "stroller_friendly": false
           },
           {
@@ -6001,9 +5808,9 @@
             "stroller_friendly": true
           }
         ],
-        "why": "Kensington offers a quiet coffee spot, a moderate-noise bookstore, and a quiet waterfront park for a compact, walkable afternoon by the water.",
+        "why": "West End Study offers quiet study coffee with wifi and outlets, The Margin is an indie bookstore with staff picks, and Music Garden has quiet waterfront benches and lake breezes.",
         "invalid_ids": [],
-        "latency_ms": 1614
+        "latency_ms": 31120
       }
     },
     "reranked": [
@@ -6027,7 +5834,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.4807972311973572,
+        "score": 0.48094162344932556,
         "sources": [
           "bm25",
           "dense"
@@ -6053,10 +5860,11 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.4526922404766083,
+        "score": 0.4527307450771332,
         "sources": [
           "bm25",
-          "dense"
+          "dense",
+          "llm"
         ]
       },
       {
@@ -6079,11 +5887,10 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.4440692365169525,
+        "score": 0.44509413838386536,
         "sources": [
           "bm25",
-          "dense",
-          "llm"
+          "dense"
         ]
       },
       {
@@ -6107,11 +5914,10 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.4395754337310791,
+        "score": 0.43966567516326904,
         "sources": [
           "bm25",
-          "dense",
-          "llm"
+          "dense"
         ]
       },
       {
@@ -6136,7 +5942,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.42958611249923706,
+        "score": 0.42996686697006226,
         "sources": [
           "bm25",
           "dense"
@@ -6162,7 +5968,7 @@
           "late": false,
           "stroller_friendly": true
         },
-        "score": 0.42865270376205444,
+        "score": 0.429353803396225,
         "sources": [
           "bm25",
           "dense"
@@ -6188,7 +5994,7 @@
           "late": false,
           "stroller_friendly": true
         },
-        "score": 0.4230515658855438,
+        "score": 0.422637939453125,
         "sources": [
           "bm25",
           "dense"
@@ -6214,7 +6020,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.41803640127182007,
+        "score": 0.4173803925514221,
         "sources": [
           "bm25",
           "dense"
@@ -6224,8 +6030,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1851,
-      "rerank": 236
+      "total": 31319,
+      "rerank": 198
     }
   },
   "user_alex::a lively dinner near the Distillery District": {
@@ -6263,8 +6069,11 @@
     "retrieval_pool": 2,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -6362,7 +6171,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_dinner_01"
         ],
@@ -6388,9 +6199,9 @@
             "stroller_friendly": false
           }
         ],
-        "why": "Stillhouse Kitchen is a lively dinner spot with local beer and shared plates right in the Distillery District.",
+        "why": "A lively all-day kitchen in the Distillery District with local beer, shared plates, and a long bar.",
         "invalid_ids": [],
-        "latency_ms": 1477
+        "latency_ms": 4247
       }
     },
     "reranked": [
@@ -6442,7 +6253,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.728984534740448,
+        "score": 0.7295882105827332,
         "sources": [
           "bm25",
           "dense"
@@ -6452,8 +6263,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1709,
-      "rerank": 231
+      "total": 4400,
+      "rerank": 152
     }
   },
   "user_alex::a record store and a cocktail bar for a rainy day": {
@@ -6489,8 +6300,11 @@
     "retrieval_pool": 7,
     "constraint_fallback": false,
     "models": {
-      "llm": "openai/gpt-4.1-mini",
-      "reranker": "mongodb/rerank-3-lite"
+      "llm": "deepseek-v4.1-flash",
+      "llm_id": "deepseek-flash",
+      "llm_provider": "deepseek-direct",
+      "reranker": "mongodb/rerank-3-lite",
+      "reranker_provider": "openrouter"
     },
     "arms": {
       "bm25": [
@@ -6810,7 +6624,9 @@
         }
       ],
       "llm": {
-        "model": "openai/gpt-4.1-mini",
+        "model": "deepseek-flash",
+        "model_label": "deepseek-v4.1-flash",
+        "provider": "deepseek-direct",
         "ids": [
           "item_book_06",
           "item_bar_01"
@@ -6856,9 +6672,9 @@
             "stroller_friendly": false
           }
         ],
-        "why": "Groove Merchant Records is a quiet record store in Kensington perfect for a rainy day, and Lowlight Lounge is a quiet, late cocktail bar in Queen West ideal for conversation.",
+        "why": "Groove Merchant Records is a quiet used-record shop with jazz and soul bins, and Lowlight Lounge is a dim, quiet cocktail bar with deep booths and classic drinks.",
         "invalid_ids": [],
-        "latency_ms": 1293
+        "latency_ms": 3156
       }
     },
     "reranked": [
@@ -6883,7 +6699,7 @@
           "late": false,
           "stroller_friendly": false
         },
-        "score": 0.6245036721229553,
+        "score": 0.6236796975135803,
         "sources": [
           "bm25",
           "dense",
@@ -6990,7 +6806,7 @@
           "late": false,
           "stroller_friendly": true
         },
-        "score": 0.3992388844490051,
+        "score": 0.39923885464668274,
         "sources": [
           "bm25",
           "dense"
@@ -7042,7 +6858,7 @@
           "late": true,
           "stroller_friendly": false
         },
-        "score": 0.35622867941856384,
+        "score": 0.3572757840156555,
         "sources": [
           "bm25",
           "dense"
@@ -7052,8 +6868,8 @@
     "rerank_error": null,
     "warnings": [],
     "timings_ms": {
-      "total": 1475,
-      "rerank": 181
+      "total": 3293,
+      "rerank": 136
     }
   }
 }

@@ -282,6 +282,28 @@ def _catalog_for_prompt(items: list[dict]) -> str:
     return "\n".join(rows)
 
 
+def _deepseek_request(path: str, payload: dict, api_key: str, timeout: int = 90) -> dict:
+    base_url = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
+    body = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(
+        f"{base_url}{path}",
+        data=body,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"DeepSeek {exc.code}: {detail[:800]}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"DeepSeek request failed: {exc.reason}") from exc
+
+
 def _openrouter_request(path: str, payload: dict, api_key: str, timeout: int = 60) -> dict:
     body = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(
@@ -319,17 +341,28 @@ def _parse_json_content(content: str) -> dict:
     return parsed
 
 
+def llm_model_label(model: str | None = None) -> str:
+    """Human-facing name for the direct API model alias."""
+    label = os.environ.get("RECSYS_LLM_LABEL", "").strip()
+    if label:
+        return label
+    model = model or os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")
+    if model == "deepseek-flash":
+        return "deepseek-v4.1-flash"
+    return model
+
+
 def direct_llm_ids(
     *,
     user: dict,
     query: str,
     items: list[dict],
     item_by_id: dict[str, dict],
-    api_key: str,
+    deepseek_api_key: str,
     model: str | None = None,
 ) -> dict:
-    """Ask the LLM to return item IDs directly from the catalog."""
-    model = model or os.environ.get("RECSYS_LLM_MODEL", "openai/gpt-4.1-mini")
+    """Ask DeepSeek directly to return item IDs from the catalog."""
+    model = model or os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")
     system = (
         "You are a recommender. Select the best places from the supplied catalog. "
         "Return JSON only, with this exact shape: "
@@ -358,7 +391,7 @@ def direct_llm_ids(
         ]
     )
     started = time.perf_counter()
-    response = _openrouter_request(
+    response = _deepseek_request(
         "/chat/completions",
         {
             "model": model,
@@ -369,7 +402,7 @@ def direct_llm_ids(
                 {"role": "user", "content": prompt},
             ],
         },
-        api_key,
+        deepseek_api_key,
     )
     latency_ms = round((time.perf_counter() - started) * 1000)
     content = response["choices"][0]["message"]["content"]
@@ -388,6 +421,8 @@ def direct_llm_ids(
             invalid.append(item_id)
     return {
         "model": model,
+        "model_label": llm_model_label(model),
+        "provider": "deepseek-direct",
         "ids": ids,
         "items": [item_by_id[item_id] for item_id in ids],
         "why": str(parsed.get("why", "")),
@@ -429,7 +464,8 @@ def recommend(
     *,
     user_id: str,
     query: str,
-    api_key: str | None = None,
+    deepseek_api_key: str | None = None,
+    openrouter_api_key: str | None = None,
     top_k: int = 8,
     use_llm: bool = True,
     use_rerank: bool = True,
@@ -463,10 +499,10 @@ def recommend(
                 query=query,
                 items=items,
                 item_by_id=item_by_id,
-                api_key=api_key,
+                deepseek_api_key=deepseek_api_key,
                 model=None,
             )
-            if use_llm and api_key
+            if use_llm and deepseek_api_key
             else None
         )
         bm25_results = bm25_future.result()
@@ -474,8 +510,10 @@ def recommend(
         llm_result = llm_future.result() if llm_future else None
 
     warnings = []
-    if use_llm and not api_key:
-        warnings.append("OPENROUTER_API_KEY is not set; LLM IDs and Voyage reranking are disabled.")
+    if use_llm and not deepseek_api_key:
+        warnings.append("DEEPSEEK_API_KEY is not set; direct LLM IDs are disabled.")
+    if use_rerank and not openrouter_api_key:
+        warnings.append("OPENROUTER_API_KEY is not set; Voyage reranking is disabled.")
     if constraint_fallback:
         warnings.append(
             "No item satisfied every hard constraint; the retrieval arms fell back to the full catalog."
@@ -483,7 +521,9 @@ def recommend(
 
     if llm_result is None:
         llm_result = {
-            "model": None,
+            "model": os.environ.get("DEEPSEEK_MODEL", "deepseek-flash"),
+            "model_label": llm_model_label(),
+            "provider": "deepseek-direct",
             "ids": [],
             "items": [],
             "why": "",
@@ -511,7 +551,7 @@ def recommend(
     reranked = []
     rerank_error = None
     rerank_latency = 0
-    if use_rerank and api_key and candidate_ids:
+    if use_rerank and openrouter_api_key and candidate_ids:
         documents = [
             f"{item_by_id[item_id]['name']} | {item_by_id[item_id]['category']} | "
             f"{item_by_id[item_id]['neighborhood']} | {item_by_id[item_id]['description']}"
@@ -525,7 +565,7 @@ def recommend(
             reranked_response = voyage_rerank(
                 query=rerank_query,
                 documents=documents,
-                api_key=api_key,
+                api_key=openrouter_api_key,
                 top_n=min(top_k, len(documents)),
             )
             rerank_latency = reranked_response["latency_ms"]
@@ -565,8 +605,11 @@ def recommend(
         "retrieval_pool": len(retrieval_items),
         "constraint_fallback": constraint_fallback,
         "models": {
-            "llm": llm_result["model"],
+            "llm": llm_model_label(),
+            "llm_id": os.environ.get("DEEPSEEK_MODEL", "deepseek-flash"),
+            "llm_provider": "deepseek-direct",
             "reranker": os.environ.get("RECSYS_RERANK_MODEL", "mongodb/rerank-3-lite"),
+            "reranker_provider": "openrouter",
         },
         "arms": {
             "bm25": [{"item": item_by_id[i], "score": s} for i, s in bm25_results],

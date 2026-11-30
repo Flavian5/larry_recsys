@@ -36,20 +36,20 @@ class RetrievalTests(unittest.TestCase):
                 }
             ]
         }
-        with patch.object(recsys, "_openrouter_request", return_value=fake):
+        with patch.object(recsys, "_deepseek_request", return_value=fake):
             result = recsys.direct_llm_ids(
                 user=user,
                 query="quiet cafe",
                 items=self.items,
                 item_by_id=self.item_by_id,
-                api_key="test",
+                deepseek_api_key="test",
             )
         self.assertEqual(result["ids"], ["item_coffee_01"])
         self.assertEqual(result["invalid_ids"], ["item_does_not_exist"])
         self.assertEqual(result["why"], "Quiet and close.")
 
     def test_recommend_without_key_uses_retrieval_arms(self) -> None:
-        result = recsys.recommend(user_id="user_maya", query="quiet cafe", api_key=None)
+        result = recsys.recommend(user_id="user_maya", query="quiet cafe", deepseek_api_key=None, openrouter_api_key=None)
         self.assertTrue(result["arms"]["bm25"])
         self.assertTrue(result["arms"]["dense"])
         self.assertEqual(result["arms"]["llm"]["ids"], [])

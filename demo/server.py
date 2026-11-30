@@ -13,7 +13,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from recsys import load_data, recommend
+from recsys import llm_model_label, load_data, recommend
+from env import ENV
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -42,10 +43,16 @@ def bootstrap_payload() -> dict:
         "users": users,
         "interactions": interactions,
         "counts": {"items": len(items), "users": len(users), "interactions": len(interactions)},
-        "has_key": bool(os.environ.get("OPENROUTER_API_KEY", "").strip()),
+        "has_keys": {
+            "llm": bool(os.environ.get("DEEPSEEK_API_KEY", "").strip()),
+            "rerank": bool(os.environ.get("OPENROUTER_API_KEY", "").strip()),
+        },
         "models": {
-            "llm": os.environ.get("RECSYS_LLM_MODEL", "openai/gpt-4.1-mini"),
+            "llm": llm_model_label(),
+            "llm_id": os.environ.get("DEEPSEEK_MODEL", "deepseek-flash"),
+            "llm_provider": "deepseek-direct",
             "reranker": os.environ.get("RECSYS_RERANK_MODEL", "mongodb/rerank-3-lite"),
+            "reranker_provider": "openrouter",
         },
     }
 
@@ -126,25 +133,26 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"error": "user_id and query are required"}, HTTPStatus.BAD_REQUEST)
             return
 
-        api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+        deepseek_api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+        openrouter_api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
         use_cache = os.environ.get("RECSYS_USE_CACHE", "").lower() in {"1", "true", "yes"}
         cache = load_cache()
         cached = cache.get(cache_key(user_id, query))
 
-        if use_cache or not api_key:
+        if use_cache or not (deepseek_api_key or openrouter_api_key):
             if cached:
                 result = dict(cached)
                 result["mode"] = "cached"
-                if not api_key:
+                if not (deepseek_api_key and openrouter_api_key):
                     result.setdefault("warnings", []).insert(
-                        0, "OPENROUTER_API_KEY is not set; showing the cached example result."
+                        0, "Provider keys are not set; showing the cached example result."
                     )
                 self._send_json(result)
                 return
             self._send_json(
                 {
-                    "error": "OPENROUTER_API_KEY is not set and this query has no cached result.",
-                    "hint": "Export OPENROUTER_API_KEY or choose one of the precomputed example queries.",
+                    "error": "No provider keys are set and this query has no cached result.",
+                    "hint": "Set DEEPSEEK_API_KEY and OPENROUTER_API_KEY, or choose one of the precomputed example queries.",
                 },
                 HTTPStatus.SERVICE_UNAVAILABLE,
             )
@@ -152,7 +160,12 @@ class Handler(BaseHTTPRequestHandler):
 
         started = time.perf_counter()
         try:
-            result = recommend(user_id=user_id, query=query, api_key=api_key)
+            result = recommend(
+                user_id=user_id,
+                query=query,
+                deepseek_api_key=deepseek_api_key or None,
+                openrouter_api_key=openrouter_api_key or None,
+            )
             result["mode"] = "live"
             result.setdefault("timings_ms", {})["wall"] = round((time.perf_counter() - started) * 1000)
             self._send_json(result)
@@ -181,10 +194,12 @@ def main() -> int:
 
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"Hybrid recsys demo: http://{args.host}:{args.port}")
-    print(f"LLM: {os.environ.get('RECSYS_LLM_MODEL', 'openai/gpt-4.1-mini')}")
-    print(f"Reranker: {os.environ.get('RECSYS_RERANK_MODEL', 'mongodb/rerank-3-lite')}")
-    if not os.environ.get("OPENROUTER_API_KEY"):
-        print("OPENROUTER_API_KEY is not set; only cached examples will work.")
+    print(f"LLM: {llm_model_label()} ({os.environ.get('DEEPSEEK_MODEL', 'deepseek-flash')} via DeepSeek direct)")
+    print(f"Reranker: {os.environ.get('RECSYS_RERANK_MODEL', 'mongodb/rerank-3-lite')} (OpenRouter)")
+    if ENV.get("source"):
+        print(f"Dotenv: {ENV['source']}")
+    if not os.environ.get("DEEPSEEK_API_KEY") or not os.environ.get("OPENROUTER_API_KEY"):
+        print("One or both provider keys are missing; cached examples will be used where needed.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
