@@ -1,8 +1,29 @@
 ## Larry Recsys – Semantic ID Prototype
 
-This repo is a **semantic ID prototype** for the RPG POC. The current work focuses on data foundations; the goal is to evolve this into an **openclaw agent** once the full pipeline and semantics are in place.
+This repo contains the original semantic-ID research prototype plus a self-contained **hybrid retrieval demo** in [`demo/`](demo/). The demo asks DeepSeek V4.1 Flash for item IDs directly, runs BM25 and dense-vector arms alongside it, and reranks the union with Voyage AI's small reranker through OpenRouter.
 
-**Primary interface:** use the **Makefile** from the repo root for tests, data pulls, and Airflow. No `pip install` is required for tests or local data runs—the Makefile sets `PYTHONPATH=src` automatically.
+The older data-foundation and OPQ material is still below; the demo is the fastest way to see the current direction.
+
+---
+
+## Hybrid RecSys demo
+
+```bash
+cd demo
+python3 server.py
+# http://127.0.0.1:8000
+```
+
+The demo loads `DEEPSEEK_API_KEY` and `OPENROUTER_API_KEY` from the local sibling-repo dotenv files; it falls back to committed cached examples when they are absent.
+
+The demo uses a fully synthetic Toronto places dataset (6 users, 47 items, 25 interactions, 18 example queries). It includes:
+
+- **Direct LLM IDs** — DeepSeek V4.1 Flash sees the catalog and returns item IDs without a candidate list.
+- **BM25** — a basic lexical arm.
+- **Dense vectors** — a deterministic hashed embedding arm (exact cosine at demo scale).
+- **Voyage rerank** — `mongodb/rerank-3-lite` over the union of all three candidate sets.
+
+No collaborative-filtering or popularity baselines are included; this demo is specifically about the direct-ID LLM path and the two retrieval arms around it. See [`demo/README.md`](demo/README.md) for the dataset schema, API, cached-example mode, and limits.
 
 ---
 

@@ -35,3 +35,6 @@ jobs:
 
       - name: Tests
         run: pytest tests/ -v
+
+      - name: Demo tests
+        run: python3 -m unittest discover -s demo/tests -v

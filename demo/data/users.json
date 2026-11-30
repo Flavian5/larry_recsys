@@ -1,0 +1,104 @@
+[
+  {
+    "id": "user_maya",
+    "name": "Maya Chen",
+    "description": "Product designer in Kensington. Prefers quiet rooms, natural light, used bookstores, vegetarian food, and small folk or jazz shows.",
+    "home": "Kensington",
+    "history": [
+      "item_coffee_01",
+      "item_book_01",
+      "item_ramen_03",
+      "item_music_02",
+      "item_bakery_02"
+    ],
+    "queries": [
+      "a quiet cafe near Kensington where I can work for two hours",
+      "a used bookstore with a strong science section",
+      "vegetarian ramen that is still open late"
+    ]
+  },
+  {
+    "id": "user_jonah",
+    "name": "Jonah Patel",
+    "description": "Software engineer in Liberty Village. Likes late-night noodles, local beer, board games, loud music, and drop-in climbing.",
+    "home": "Liberty Village",
+    "history": [
+      "item_ramen_02",
+      "item_bar_02",
+      "item_active_01",
+      "item_music_01",
+      "item_coffee_02"
+    ],
+    "queries": [
+      "late-night ramen around Queen West",
+      "a loud bar with local beer and board games",
+      "a climbing gym I can drop into after work"
+    ]
+  },
+  {
+    "id": "user_elena",
+    "name": "Elena Rossi",
+    "description": "Food writer in Little Italy. Chases good bakeries, natural wine, market stalls, and jazz that does not feel formal.",
+    "home": "Little Italy",
+    "history": [
+      "item_bakery_01",
+      "item_bar_04",
+      "item_market_02",
+      "item_music_02",
+      "item_coffee_06"
+    ],
+    "queries": [
+      "a bakery for a weekend-morning croissant run",
+      "a natural wine bar with small plates",
+      "a jazz show that is not too formal"
+    ]
+  },
+  {
+    "id": "user_sam",
+    "name": "Sam Okafor",
+    "description": "Graduate student in the Annex. Needs quiet study spots, cheap vegetarian food, science fiction, and a park bench for reading.",
+    "home": "Annex",
+    "history": [
+      "item_coffee_03",
+      "item_book_01",
+      "item_ramen_03",
+      "item_park_02",
+      "item_book_02"
+    ],
+    "queries": [
+      "a quiet place to study with outlets near the Annex",
+      "cheap vegetarian food near campus",
+      "a park bench where I can read for an hour"
+    ]
+  },
+  {
+    "id": "user_priya",
+    "name": "Priya Nair",
+    "description": "New parent in Leslieville. Plans around early openings, stroller access, calm rooms, playgrounds, and casual food.",
+    "home": "Leslieville",
+    "history": [
+      "item_bakery_01",
+      "item_park_02",
+      "item_coffee_04",
+      "item_book_04",
+      "item_ramen_04"
+    ],
+    "queries": [
+      "a stroller-friendly bakery open early",
+      "a calm park with a playground",
+      "a casual dinner spot that will not be too loud"
+    ]
+  },
+  {
+    "id": "user_alex",
+    "name": "Alex Tremblay",
+    "description": "First-time visitor from Montreal with no saved places. Wants a compact, walkable Toronto afternoon and one good dinner.",
+    "home": "Montreal",
+    "history": [],
+    "queries": [
+      "one perfect Toronto afternoon: coffee, a bookstore, and a walk by the water",
+      "a lively dinner near the Distillery District",
+      "a record store and a cocktail bar for a rainy day"
+    ]
+  }
+]
