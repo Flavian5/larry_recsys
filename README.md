@@ -2,9 +2,9 @@
 
 This repo contains the original semantic-ID research prototype plus a self-contained **hybrid retrieval demo** in [`demo/`](demo/). The demo asks DeepSeek V4.1 Flash for item IDs directly, runs BM25 and dense-vector arms alongside it, and reranks the union with Voyage AI's small reranker through OpenRouter.
 
-The older data-foundation and OPQ material is still below; the demo is the fastest way to see the current direction.
+![The hybrid RecSys demo showing a user request, three candidate arms, and a reranked result list](docs/screenshots/hybrid-recsys-demo.png)
 
----
+*The demo after asking for a quiet Kensington cafe. The top list is the Voyage-reranked union; the three cards below show what each source actually contributed.*
 
 ## Hybrid RecSys demo
 
@@ -15,6 +15,23 @@ python3 server.py
 ```
 
 The demo loads `DEEPSEEK_API_KEY` and `OPENROUTER_API_KEY` from the local sibling-repo dotenv files; it falls back to committed cached examples when they are absent.
+
+### What you're looking at
+
+- The **left rail** is a synthetic user profile and their saved-place history.
+- The **query box** is the only input. Hard constraints such as “quiet”, “near Kensington”, or “stroller-friendly” are shown as chips under it.
+- **Top recommendations** are ordered by the Voyage reranker. The small source badges show whether BM25, dense retrieval, the LLM, or several of them surfaced that place.
+- The **three cards** below show each candidate path independently: DeepSeek returning IDs directly, BM25, and dense embeddings.
+
+The point is not that the demo knows everything about Toronto. It is that you can see the different retrieval paths and the final ordering in one place.
+
+### What happens when you press Recommend
+
+1. The server parses hard constraints from the query and narrows the retrieval pool.
+2. **DeepSeek** reads the full catalog plus the user profile and returns item IDs directly. There is no candidate list in that prompt.
+3. **BM25** scores the pool lexically; the **dense arm** scores hashed text embeddings with cosine similarity.
+4. The candidate sets are fused, then the **Voyage reranker** orders the union.
+5. The UI renders the final list and keeps the three source arms visible, so a result can be traced back to the path that found it.
 
 The demo uses a fully synthetic Toronto places dataset (6 users, 47 items, 25 interactions, 18 example queries). It includes:
 
